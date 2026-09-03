@@ -1,0 +1,27 @@
+# Pastas de dependências do Node (nunca sobem pro Git)
+node_modules/
+
+# Arquivos de variáveis de ambiente e senhas
+.env
+.env.local
+.env.production
+
+# Imagens de teste subidas localmente
+uploads/*
+!uploads/.gitkeep
+
+# Arquivos de log e depuração
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Arquivos e pastas do sistema operacional / IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Builds e pastas temporárias do Expo/React Native
+.expo/
+dist/
+web-build/
