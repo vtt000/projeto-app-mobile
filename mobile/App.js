@@ -14,12 +14,12 @@ export default function App() {
         <Stack.Screen 
           name="Login" 
           component={LoginScreen} 
-          options={{ headerShown: false }} 
+          options={{ headerShown: false }}
         />
         <Stack.Screen 
           name="Home" 
           component={HomeScreen} 
-          options={{ title: 'Gerenciador de Imagens' }} 
+          options={{ title: 'Painel Principal', headerBackVisible: false }}
         />
       </Stack.Navigator>
     </NavigationContainer>

@@ -1,69 +1,76 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import api from '../services/api';
 
 export default function LoginScreen({ navigation }) {
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState('ADMIN'); // Alterna entre ADMIN e USER
+  const [isAdmin, setIsAdmin] = useState(false); // Toggle entre Admin e User
 
-  async function handleLogin() {
-    try {
-      const response = await api.post('/login', { email, role });
-      const { token } = response.data;
-
-      await AsyncStorage.setItem('@token', token);
-      await AsyncStorage.setItem('@user_role', role);
-
-      navigation.navigate('Home');
-    } catch (error) {
-      Alert.alert('Erro', 'Não foi possível realizar o login.');
+  function handleLogin() {
+    if (!email) {
+      Alert.alert('Atenção', 'Digite o seu e-mail para continuar.');
+      return;
     }
+
+    const role = isAdmin ? 'admin' : 'user';
+
+    // Navega para a HomeScreen passando o perfil selecionado
+    navigation.replace('Home', {
+      userType: role,
+      userEmail: email,
+    });
   }
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Acesso ao App</Text>
-      
+
       <TextInput
         style={styles.input}
         placeholder="Digite seu e-mail"
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
+        keyboardType="email-address"
       />
 
+      {/* Seleção do Perfil (Admin x User) */}
       <View style={styles.roleContainer}>
-        <TouchableOpacity
-          style={[styles.roleButton, role === 'ADMIN' && styles.activeRole]}
-          onPress={() => setRole('ADMIN')}
-        >
-          <Text style={styles.roleText}>ADMIN</Text>
-        </TouchableOpacity>
+        <Text style={styles.roleLabel}>Entrar como:</Text>
+        <View style={styles.roleButtons}>
+          <TouchableOpacity
+            style={[styles.roleButton, !isAdmin && styles.roleActive]}
+            onPress={() => setIsAdmin(false)}
+          >
+            <Text style={[styles.roleText, !isAdmin && styles.roleTextActive]}>Usuário</Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.roleButton, role === 'USER' && styles.activeRole]}
-          onPress={() => setRole('USER')}
-        >
-          <Text style={styles.roleText}>USER</Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.roleButton, isAdmin && styles.roleActive]}
+            onPress={() => setIsAdmin(true)}
+          >
+            <Text style={[styles.roleText, isAdmin && styles.roleTextActive]}>Admin</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
-      <TouchableOpacity style={styles.button} onPress={handleLogin}>
-        <Text style={styles.buttonText}>Entrar</Text>
+      <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
+        <Text style={styles.loginButtonText}>Entrar</Text>
       </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 20, backgroundColor: '#f5f5f5' },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 20, textAlign: 'center' },
-  input: { backgroundColor: '#fff', padding: 15, borderRadius: 8, marginBottom: 15, borderWidth: 1, borderColor: '#ddd' },
-  roleContainer: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
-  roleButton: { flex: 0.48, padding: 12, borderRadius: 8, backgroundColor: '#e0e0e0', alignItems: 'center' },
-  activeRole: { backgroundColor: '#007bff' },
-  roleText: { color: '#fff', fontWeight: 'bold' },
-  button: { backgroundColor: '#28a745', padding: 15, borderRadius: 8, alignItems: 'center' },
-  buttonText: { color: '#fff', fontWeight: 'bold', fontSize: 16 }
+  container: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#fff' },
+  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 24, textAlign: 'center', color: '#333' },
+  input: { borderWidth: 1, borderColor: '#ccc', padding: 12, borderRadius: 8, marginBottom: 20, fontSize: 16 },
+  roleContainer: { marginBottom: 24 },
+  roleLabel: { fontSize: 14, color: '#666', marginBottom: 8 },
+  roleButtons: { flexDirection: 'row', gap: 10 },
+  roleButton: { flex: 1, padding: 12, borderWidth: 1, borderColor: '#007bff', borderRadius: 8, alignItems: 'center' },
+  roleActive: { backgroundColor: '#007bff' },
+  roleText: { color: '#007bff', fontWeight: 'bold' },
+  roleTextActive: { color: '#fff' },
+  loginButton: { backgroundColor: '#28a745', padding: 14, borderRadius: 8, alignItems: 'center' },
+  loginButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
 });
